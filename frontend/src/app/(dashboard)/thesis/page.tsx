@@ -1,5 +1,7 @@
 "use client";
 
+import { FadeIn } from "@/components/shared/FadeIn";
+
 export default function ThesisPage() {
   const conditions = [
     { dot: "green", title: "Cash generation remains strong", reason: "Latest evidence supports the condition.", tag: "Intact", tagClass: "green" },
@@ -17,7 +19,7 @@ export default function ThesisPage() {
   ];
 
   return (
-    <div>
+    <FadeIn>
       <div className="eyebrow">Conviction · My Thesis</div>
       <div className="title">Is my long-term thesis still intact?</div>
       <div className="subtitle">
@@ -127,6 +129,6 @@ export default function ThesisPage() {
       <div className="note" style={{ marginTop: 14 }}>
         This page should answer one question without forcing the investor to reconstruct the reasoning: <strong>&ldquo;Has the reason I own this investment changed?&rdquo;</strong>
       </div>
-    </div>
+    </FadeIn>
   );
 }

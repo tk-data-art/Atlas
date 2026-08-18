@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { AttentionDonut, SparkBar } from "@/components/shared/AttentionChart";
 import { api } from "@/lib/api";
+import { SkeletonCard, SkeletonTable } from "@/components/shared/Skeleton";
 
 type Position = {
   company_id: string;
@@ -94,9 +97,18 @@ export default function PortfolioPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--bg)" }}>
-        <p style={{ color: "var(--muted)", fontSize: 12 }}>Loading portfolio…</p>
-      </div>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+        <div className="eyebrow">Portfolio</div>
+        <div className="title">Portfolio attention</div>
+        <div className="subtitle">
+          Start with what needs your attention, then understand why. The deeper investment story follows underneath.
+        </div>
+        <div className="rule" />
+        <div style={{ marginBottom: 18 }}>
+          <SkeletonCard />
+        </div>
+        <SkeletonTable rows={4} />
+      </motion.div>
     );
   }
 
@@ -121,7 +133,7 @@ export default function PortfolioPage() {
   const selectedPos = positions.find((p) => p.company_id === selected) || null;
 
   return (
-    <div>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
       {/* Portfolio selector if multiple */}
       {portfolioList.length > 1 && (
         <div style={{ marginBottom: 16, display: "flex", gap: 8 }}>
@@ -181,6 +193,36 @@ export default function PortfolioPage() {
           <b style={{ color: "var(--green)" }}>
             {(attn.monitor || 0) + (attn.ignore || 0) + (attn.clear || 0)} positions
           </b>
+        </div>
+      </div>
+
+      {/* Attention chart */}
+      <div className="grid2" style={{ marginBottom: 18 }}>
+        <div className="card" style={{ padding: "16px 20px" }}>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>Attention breakdown</div>
+          <AttentionDonut
+            data={[
+              { name: "Review", value: attn.review || 0, color: "amber" },
+              { name: "Reassess", value: attn.reassess || 0, color: "red" },
+              { name: "Monitor", value: attn.monitor || 0, color: "green" },
+              { name: "Ignore", value: attn.ignore || 0, color: "blue" },
+              { name: "Clear", value: attn.clear || 0, color: "blue" },
+            ].filter((d) => d.value > 0)}
+          />
+        </div>
+        <div className="card" style={{ padding: "16px 20px" }}>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>Bearing distribution</div>
+          <AttentionDonut
+            data={(() => {
+              const byBearing: Record<string, number> = {};
+              for (const p of positions) {
+                const b = p.bearing.toLowerCase();
+                byBearing[b] = (byBearing[b] || 0) + 1;
+              }
+              const colorMap: Record<string, string> = { monitor: "green", review: "amber", reassess: "red", ignore: "blue", intact: "green", clear: "green" };
+              return Object.entries(byBearing).map(([name, value]) => ({ name: name.toUpperCase(), value, color: colorMap[name] || "blue" }));
+            })()}
+          />
         </div>
       </div>
 
@@ -382,6 +424,6 @@ export default function PortfolioPage() {
           <b style={{ fontSize: 13, color: "var(--blue)" }}>{data.decision_trail.next}</b>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

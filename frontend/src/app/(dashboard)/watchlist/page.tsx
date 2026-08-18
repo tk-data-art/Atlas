@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FadeIn } from "@/components/shared/FadeIn";
+import { SkeletonCard } from "@/components/shared/Skeleton";
 import { api } from "@/lib/api";
 
 type Watchpoint = {
@@ -55,7 +57,7 @@ export default function WatchlistPage() {
   const active = watchpoints.filter((w) => w.is_active);
 
   return (
-    <div>
+    <FadeIn>
       <div className="eyebrow">Watchlist</div>
       <div className="title">What should I watch next?</div>
       <div className="subtitle">
@@ -64,7 +66,7 @@ export default function WatchlistPage() {
       <div className="rule" />
 
       {loading ? (
-        <p style={{ color: "var(--muted)", fontSize: 12 }}>Loading watchpoints…</p>
+          <SkeletonCard />
       ) : active.length === 0 ? (
         <p style={{ color: "var(--muted)", fontSize: 12 }}>No active watchpoints. Run deliberation on a company to generate watchpoints.</p>
       ) : (
@@ -114,6 +116,6 @@ export default function WatchlistPage() {
           </div>
         </div>
       )}
-    </div>
+    </FadeIn>
   );
 }

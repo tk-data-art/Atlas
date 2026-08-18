@@ -48,6 +48,27 @@
   --accent-light: rgba(84, 120, 140, .12);
 }
 
+/* ── Dark mode ── */
+
+[data-theme="dark"] {
+  --bg: #111214;
+  --surface: #1a1c1e;
+  --raised: #222428;
+  --hover: #2a2d32;
+  --line: #2e3136;
+  --text: #e4e6e8;
+  --muted: #9ba1a6;
+  --faint: #6b7073;
+  --navy: #8aadcf;
+  --green: #7cb88a;
+  --amber: #d4a041;
+  --red: #e06b62;
+  --blue: #7aacbf;
+  --violet: #a5a0f0;
+  --accent: #7aacbf;
+  --accent-light: rgba(122, 172, 191, .14);
+}
+
 html { scroll-behavior: smooth; }
 
 body {
@@ -198,7 +219,7 @@ main {
 .page { display: none; }
 .page.active { display: block; }
 
-/* ── Typography ── */
+/* ── Typography scale ── */
 
 .eyebrow {
   font-size: 9px;
@@ -218,6 +239,19 @@ main {
   color: var(--muted);
   max-width: 780px;
   margin: 5px 0 22px;
+}
+
+.body-sm {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.body-xs {
+  font: 9px/1.6 var(--font-mono);
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .rule {
@@ -1007,4 +1041,48 @@ main {
 ::selection {
   background: rgba(84, 120, 140, 0.2);
   color: var(--text);
+}
+
+/* ── Skeleton loader ── */
+
+.skeleton {
+  background: linear-gradient(90deg, var(--raised) 25%, var(--line) 50%, var(--raised) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 3px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-line {
+  height: 11px;
+  margin-bottom: 8px;
+}
+
+.skeleton-line.w-60 { width: 60%; }
+.skeleton-line.w-80 { width: 80%; }
+.skeleton-line.w-100 { width: 100%; }
+.skeleton-line.w-40 { width: 40%; }
+
+.skeleton-heading {
+  height: 18px;
+  width: 45%;
+  margin-bottom: 14px;
+}
+
+.skeleton-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+
+.skeleton-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }

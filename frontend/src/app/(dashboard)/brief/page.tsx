@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { SkeletonCard } from "@/components/shared/Skeleton";
+import { SparkBar } from "@/components/shared/AttentionChart";
 
 /* ═══════════════════════════════════════════
    TYPES (mirrors backend BriefResponse)
@@ -382,25 +385,33 @@ function AtAGlance({ positions }: { positions: PositionSnapshot[] }) {
 
 function LoadingState() {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
       className="min-h-screen flex items-center justify-center"
       style={{ background: "var(--bg)" }}
     >
-      <p style={{ color: "var(--muted)", fontSize: 12 }}>Loading morning brief…</p>
-    </div>
+      <div style={{ textAlign: "center" }}>
+        <p style={{ color: "var(--muted)", fontSize: 12, marginBottom: 10 }}>Loading morning brief…</p>
+        <SkeletonCard />
+      </div>
+    </motion.div>
   );
 }
 
 function ErrorState({ message }: { message: string }) {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       className="min-h-screen flex items-center justify-center"
       style={{ background: "var(--bg)" }}
     >
       <div style={{ color: "var(--red)", fontSize: 12, maxWidth: 400, textAlign: "center" }}>
         {message}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -450,7 +461,7 @@ export default function BriefPage() {
   if (!data) return <ErrorState message="No brief data available." />;
 
   return (
-    <div>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
       {/* Page header */}
       <div className="eyebrow">Morning Brief · {fmtDate(data.date)}</div>
       <div className="title">Good morning.</div>
@@ -467,6 +478,25 @@ export default function BriefPage() {
 
       {/* KPIs */}
       <KPIs kpis={data.kpis} />
+
+      {/* Change distribution chart */}
+      {data.changes.length > 0 && (
+        <div className="card" style={{ padding: "16px 20px", marginBottom: 4 }}>
+          <div className="eyebrow" style={{ marginBottom: 10 }}>Change distribution</div>
+          <SparkBar
+            data={(() => {
+              const byState: Record<string, number> = {};
+              for (const c of data.changes) {
+                const key = (c.attention_state || "changed").toLowerCase();
+                byState[key] = (byState[key] || 0) + 1;
+              }
+              const colorMap: Record<string, string> = { reassess: "red", review: "amber", monitor: "green", clear: "green", ignore: "blue" };
+              return Object.entries(byState).map(([label, value]) => ({ label: label.toUpperCase(), value, color: colorMap[label] || "blue" }));
+            })()}
+            height={80}
+          />
+        </div>
+      )}
 
       {/* What Changed */}
       <div className="divider">What changed</div>
@@ -536,6 +566,6 @@ export default function BriefPage() {
         <strong>Atlas principle:</strong> if it does not change your understanding or decision, it does not
         belong in the morning brief.
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { SkeletonCard } from "@/components/shared/Skeleton";
 import { api } from "@/lib/api";
 
 type Company = {
@@ -40,7 +42,7 @@ export default function CompaniesPage() {
   }, []);
 
   return (
-    <div>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
       <div className="eyebrow">Companies</div>
       <div className="title">Company intelligence</div>
       <div className="subtitle">
@@ -50,7 +52,11 @@ export default function CompaniesPage() {
 
       {/* Company card grid */}
       {loading ? (
-        <div style={{ color: "var(--muted)", fontSize: 12 }}>Loading companies…</div>
+        <div className="grid3">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
       ) : (
         <div className="grid3">
           {companies.map((c) => (
@@ -130,6 +136,6 @@ export default function CompaniesPage() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

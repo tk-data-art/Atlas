@@ -1,5 +1,7 @@
 "use client";
 
+import { FadeIn } from "@/components/shared/FadeIn";
+
 export default function TracePage() {
   const traceChain = [
     { layer: "Assessment", id: "ADE-#17", result: "Monitor", version: "ADE v1.0" },

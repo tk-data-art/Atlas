@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import { DarkModeToggle } from "@/components/shared/DarkModeToggle";
 
 type NavItem = {
   href: string;
@@ -115,7 +117,17 @@ export default function DashboardLayout({
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-bg">
-        <p className="text-muted text-sm">Loading...</p>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          style={{ textAlign: "center" }}
+        >
+          <div style={{ fontFamily: "var(--font-ui)", fontSize: 13, color: "var(--muted)", marginBottom: 10 }}>
+            Loading ATLAS…
+          </div>
+          <div className="skeleton" style={{ width: 120, height: 3, margin: "0 auto" }} />
+        </motion.div>
       </div>
     );
   }
@@ -143,6 +155,7 @@ export default function DashboardLayout({
         <div className="header-right flex items-center gap-3">
           <span style={{ fontFamily: "var(--font-mono)" }}>{now}</span>
           <span className="pill">INDIA MARKET</span>
+          <DarkModeToggle />
           <span className="search hidden md:inline-block">Search</span>
           <div
             className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold cursor-pointer"
@@ -170,9 +183,15 @@ export default function DashboardLayout({
 
       {/* ── Main content ── */}
       <main>
-        <div className="wrap">
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="wrap"
+          key={typeof window !== "undefined" ? window.location.pathname : ""}
+        >
           {children}
-        </div>
+        </motion.div>
       </main>
     </div>
   );

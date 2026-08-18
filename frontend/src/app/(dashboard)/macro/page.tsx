@@ -1,8 +1,10 @@
 "use client";
 
+import { FadeIn } from "@/components/shared/FadeIn";
+
 export default function MacroPage() {
   return (
-    <div>
+    <FadeIn>
       <div className="eyebrow">Macro</div>
       <div className="title">Macro, translated</div>
       <div className="subtitle">
@@ -63,6 +65,6 @@ export default function MacroPage() {
           </tbody>
         </table>
       </div>
-    </div>
+    </FadeIn>
   );
 }

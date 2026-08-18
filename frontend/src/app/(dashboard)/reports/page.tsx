@@ -1,5 +1,7 @@
 "use client";
 
+import { FadeIn } from "@/components/shared/FadeIn";
+
 export default function ReportsPage() {
   const reports = [
     { date: "TODAY · DAILY", title: "Morning Brief", desc: "What changed · why it matters · what to watch" },
