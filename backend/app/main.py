@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import engine, Base, get_db
 
-from app.routers import auth, portfolios, companies, evidence, watchpoints, reasoning, brief
+from app.routers import auth, portfolios, companies, evidence, watchpoints, reasoning, brief, prices
 
 
 @asynccontextmanager
@@ -35,6 +35,7 @@ app.include_router(evidence.router)
 app.include_router(watchpoints.router)
 app.include_router(reasoning.router)
 app.include_router(brief.router)
+app.include_router(prices.router)
 
 
 @app.get("/health")

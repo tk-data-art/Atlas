@@ -20,9 +20,14 @@ type Position = {
   thesis_intact_summary: string | null;
   bearing: string;
   thesis_signal: string;
-  price: string | null;
+  price: number | null;
   change_pct: string | null;
   pnl_pct: string | null;
+  buy_price: number | null;
+  quantity: number | null;
+  market_value: number | null;
+  cost_basis: number | null;
+  price_as_of: string | null;
 };
 
 type PortfolioDetail = {
@@ -32,6 +37,12 @@ type PortfolioDetail = {
   attention_counts: Record<string, number>;
   attention_total: number;
   attention_need_review: number;
+  portfolio_value: {
+    total_market_value: number;
+    total_cost_basis: number;
+    pnl_pct: string | null;
+    price_as_of: string | null;
+  };
   decision_trail: { changed: string; risks: string; next: string };
 };
 
@@ -55,6 +66,25 @@ function pnlColor(val: string | null): string {
   return "var(--text)";
 }
 
+function fmtINR(value: number | null): string {
+  if (value === null || value === undefined) return "—";
+  return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+function fmtPrice(price: number | string | null): string {
+  if (price === null || price === undefined) return "—";
+  const n = typeof price === "string" ? parseFloat(price) : price;
+  if (Number.isNaN(n)) return "—";
+  return n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtTimeAgo(iso: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 export default function PortfolioPage() {
   const router = useRouter();
   const [data, setData] = useState<PortfolioDetail | null>(null);
@@ -63,6 +93,7 @@ export default function PortfolioPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [portfolioId, setPortfolioId] = useState<string | null>(null);
   const [portfolioList, setPortfolioList] = useState<any[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     async function loadPortfolios() {
@@ -94,6 +125,20 @@ export default function PortfolioPage() {
     }
     loadDetail();
   }, [portfolioId]);
+
+  async function handleRefresh() {
+    if (refreshing || !portfolioId) return;
+    try {
+      setRefreshing(true);
+      await api.prices.refresh();
+      const detail = await api.portfolios.detail(portfolioId);
+      setData(detail);
+    } catch {
+      setError("Price refresh failed");
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -196,6 +241,43 @@ export default function PortfolioPage() {
         </div>
       </div>
 
+      {/* Portfolio value band */}
+      {data.portfolio_value && (
+        <div className="portfolio-band" style={{ marginBottom: 18 }}>
+          <div className="band-cell">
+            <small>Portfolio value</small>
+            <b style={{ fontSize: 16, fontFamily: "var(--mono)" }}>
+              {fmtINR(data.portfolio_value.total_market_value)}
+            </b>
+            {data.portfolio_value.pnl_pct && (
+              <span style={{ fontSize: 11, color: pnlColor(data.portfolio_value.pnl_pct), marginLeft: 6 }}>
+                ({data.portfolio_value.pnl_pct})
+              </span>
+            )}
+          </div>
+          <div className="band-cell">
+            <small>Cost basis</small>
+            <b style={{ fontSize: 13 }}>{fmtINR(data.portfolio_value.total_cost_basis)}</b>
+          </div>
+          <div className="band-cell">
+            <small>Prices as of</small>
+            <b style={{ fontSize: 13, fontFamily: "var(--mono)", fontWeight: 500 }}>
+              {fmtTimeAgo(data.portfolio_value.price_as_of)}
+            </b>
+          </div>
+          <div className="band-cell" style={{ textAlign: "right" }}>
+            <button
+              className="btn"
+              onClick={handleRefresh}
+              disabled={refreshing}
+              style={{ fontSize: 11, padding: "4px 10px", opacity: refreshing ? 0.6 : 1 }}
+            >
+              {refreshing ? "Refreshing…" : "Refresh prices"}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Attention chart */}
       <div className="grid2" style={{ marginBottom: 18 }}>
         <div className="card" style={{ padding: "16px 20px" }}>
@@ -241,6 +323,8 @@ export default function PortfolioPage() {
                 <th>Bearing</th>
                 <th>Price</th>
                 <th>Chg</th>
+                <th>Qty</th>
+                <th>Mkt value</th>
                 <th>P&amp;L</th>
                 <th>Thesis signal</th>
                 <th></th>
@@ -262,10 +346,16 @@ export default function PortfolioPage() {
                     <span className={`tag ${tagClass(p.bearing)}`}>{p.bearing}</span>
                   </td>
                   <td style={{ fontFamily: "var(--mono)", fontSize: 12, fontWeight: 650 }}>
-                    {p.price || "—"}
+                    {fmtPrice(p.price)}
                   </td>
                   <td style={{ fontFamily: "var(--mono)", fontSize: 12, fontWeight: 650, color: pnlColor(p.change_pct) }}>
                     {fmtPnl(p.change_pct)}
+                  </td>
+                  <td style={{ fontFamily: "var(--mono)", fontSize: 12 }}>
+                    {p.quantity !== null && p.quantity !== undefined ? p.quantity.toLocaleString() : "—"}
+                  </td>
+                  <td style={{ fontFamily: "var(--mono)", fontSize: 12, fontWeight: 650 }}>
+                    {fmtINR(p.market_value)}
                   </td>
                   <td style={{ fontFamily: "var(--mono)", fontSize: 12, fontWeight: 650, color: pnlColor(p.pnl_pct) }}>
                     {fmtPnl(p.pnl_pct)}
@@ -278,7 +368,7 @@ export default function PortfolioPage() {
               ))}
               {positions.length === 0 && (
                 <tr>
-                  <td colSpan={8} style={{ padding: 20, textAlign: "center", color: "var(--muted)" }}>
+                  <td colSpan={10} style={{ padding: 20, textAlign: "center", color: "var(--muted)" }}>
                     No positions in this portfolio. Add companies to see their bearing.
                   </td>
                 </tr>

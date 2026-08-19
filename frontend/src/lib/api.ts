@@ -131,4 +131,7 @@ export const api = {
     sessions: () => request("/reasoning/sessions"),
     doctrine: () => request("/reasoning/doctrine"),
   },
+  prices: {
+    refresh: () => request("/prices/refresh", { method: "POST" }),
+  },
 };

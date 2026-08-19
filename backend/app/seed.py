@@ -165,13 +165,48 @@ def main():
                 "INSERT INTO portfolios (id, user_id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
                 (portfolio_id, user_id, "My Indian Equities", "Long-term portfolio of Indian equities", now_iso, now_iso),
             )
+
+            buy_prices_qty = {
+                "INFY": (2800, 50),
+                "ITC": (460, 200),
+                "TCS": (4500, 30),
+                "RELIANCE": (3800, 40),
+                "HDFCBANK": (1800, 60),
+            }
+
             for i, cid in enumerate(company_ids):
+                sym = COMPANIES[i][0]
+                bp, qty = buy_prices_qty.get(sym, (None, None))
                 conn.execute(
-                    "INSERT INTO portfolio_companies (id, portfolio_id, company_id) VALUES (?, ?, ?)",
-                    (str(uuid.uuid4()), portfolio_id, cid),
+                    "INSERT INTO portfolio_companies (id, portfolio_id, company_id, buy_price, quantity) VALUES (?, ?, ?, ?, ?)",
+                    (str(uuid.uuid4()), portfolio_id, cid, bp, qty),
                 )
             conn.commit()
             print(f"3. Created portfolio: {portfolio_id}")
+
+        # 3b. Backfill buy_price/quantity on any missing rows
+        buy_prices_qty = {
+            "INFY": (2800, 50),
+            "ITC": (460, 200),
+            "TCS": (4500, 30),
+            "RELIANCE": (3800, 40),
+            "HDFCBANK": (1800, 60),
+        }
+        sym_to_id = {s[0]: symbol_to_id[s[0]] for s in COMPANIES}
+        for sym, (bp, qty) in buy_prices_qty.items():
+            cid = sym_to_id.get(sym)
+            if not cid:
+                continue
+            row = conn.execute(
+                "SELECT id, buy_price FROM portfolio_companies WHERE company_id = ?", (cid,)
+            ).fetchone()
+            if row and row["buy_price"] is None:
+                conn.execute(
+                    "UPDATE portfolio_companies SET buy_price = ?, quantity = ? WHERE id = ?",
+                    (bp, qty, row["id"]),
+                )
+        conn.commit()
+        print("3b. Backfilled buy_price/quantity where missing")
 
         # 4. Evidence
         for sym, src_type, src_ref, title, content, confidence, tags, meta in EVIDENCE:

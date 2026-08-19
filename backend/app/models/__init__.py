@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, ForeignKey, Date, Integer, Boolean, Text, JSON
+from sqlalchemy import Column, String, DateTime, ForeignKey, Date, Integer, Boolean, Text, JSON, Float
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -49,6 +49,8 @@ class PortfolioCompany(Base):
     company_id = Column(String, ForeignKey("companies.id"), nullable=False)
     added_at = Column(DateTime(timezone=True), server_default=func.now())
     notes = Column(Text, nullable=True)
+    buy_price = Column(Float, nullable=True)
+    quantity = Column(Float, nullable=True)
 
 
 class PriceHistory(Base):
@@ -56,7 +58,7 @@ class PriceHistory(Base):
 
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     company_id = Column(String, ForeignKey("companies.id"), nullable=False)
-    price = Column(String, nullable=False)
+    price = Column(Float, nullable=False)
     change_pct = Column(String, nullable=True)
     pnl_pct = Column(String, nullable=True)
     recorded_at = Column(DateTime(timezone=True), server_default=func.now())

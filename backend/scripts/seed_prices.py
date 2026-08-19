@@ -15,18 +15,18 @@ def main():
 
         now = datetime.utcnow()
         rows = [
-            ("e62077ef-f3f1-4e22-bd81-d6a7a12c7edd", "₹2,847.30", "+1.2%", "+4.3%"),
-            ("a8716833-3ac4-4493-82ea-d8cae0184153", "₹1,645.20", "+0.6%", "+12.4%"),
-            ("65cfff48-836f-4a8b-9c65-1b18f8813273", "₹1,523.75", "+1.1%", "+8.7%"),
-            ("9ff8f632-e2fa-479e-91c3-4a3f2b7675e5", "₹4,210.00", "+0.3%", "+5.2%"),
-            ("company-itc-1",                         "₹456.20",   "+0.5%", "+6.3%"),
+            ("e62077ef-f3f1-4e22-bd81-d6a7a12c7edd", 2847.30, 1.2, 4.3),
+            ("a8716833-3ac4-4493-82ea-d8cae0184153", 1645.20, 0.6, 12.4),
+            ("65cfff48-836f-4a8b-9c65-1b18f8813273", 1523.75, 1.1, 8.7),
+            ("9ff8f632-e2fa-479e-91c3-4a3f2b7675e5", 4210.00, 0.3, 5.2),
+            ("company-itc-1",                         456.20,  0.5, 6.3),
         ]
         for cid, price, change, pnl in rows:
             rec = PriceHistory(
                 company_id=cid,
                 price=price,
-                change_pct=change,
-                pnl_pct=pnl,
+                change_pct=f"+{change}%",
+                pnl_pct=f"+{pnl}%",
                 recorded_at=now,
             )
             db.add(rec)
